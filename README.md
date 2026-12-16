@@ -1,10 +1,10 @@
 # 马健文 / Evans Owen
 
-**AI / Agent Engineer** · LangChain · RAG · Tool-calling · Java & Python
+**Java 后端工程师** · Spring Boot · Spring AI · 支付 / 风控
 
-AI Agent 与 RAG 方向工程师，Java 后端出身（支付 / 风控 / 航天工具链），现专注构建可运行的 Agent 系统并公开分享：问题是什么、方案怎么设计、为什么这样选、代码怎么拆。
+我做 Java 服务。Agent 是接到已有接口上的：退款、对账、知识库问答，模型只决定要不要调工具。下面这些仓库记录接入时碰到的问题，以及为什么这样改。LangChain 那一套是对照用的 Python 实验，不是我的主栈。
 
-*AI/Agent engineer building runnable agent systems and sharing the whole process in the open — the problem, the design, the trade-offs, and the code.*
+*Java backend engineer. Agents sit on existing Spring services. The Python labs are there to compare, not as the production stack.*
 
 ## 最近在写 · 2026-12
 
@@ -22,14 +22,14 @@ AI Agent 与 RAG 方向工程师，Java 后端出身（支付 / 风控 / 航天�
 
 | Repo | What |
 |------|------|
-| [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab) | 可运行的 LangChain RAG + Tool-calling Agent 实验场，附中文深度技术博客 · A runnable RAG + tool-calling agent lab with deep-dive technical write-ups |
+| [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab) | 主线。Java 服务里的 ChatClient、Advisor、退款工具幂等、空检索拒答、固定问句 · The service-side lab |
+| [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab) | 对照。同一类检索和幻觉问题用 LangChain 写了一遍，方便和 Java 实现对着看 · LangChain comparison lab |
 | [ai-eval-lab](https://github.com/jianwen049-hub/ai-eval-lab) | AI 评测：golden sets、回归评测、badcase 收集 · Evals: golden sets, regression suites, and bad-case mining |
 | [agent-observability](https://github.com/jianwen049-hub/agent-observability) | Agent 可观测性：traces/spans、脱敏、成本×延迟 · Observability: traces/spans, PII scrubbing, cost × latency |
 | [llm-cost-latency](https://github.com/jianwen049-hub/llm-cost-latency) | LLM 成本与延迟：token 记账、缓存、路由、压缩 · Token accounting, caching, routing, and compression |
 | [context-engineering](https://github.com/jianwen049-hub/context-engineering) | Context engineering：窗口预算、消息打包、记忆摘要 · Window budgeting, message packing, memory summarization |
 | [hybrid-retrieval](https://github.com/jianwen049-hub/hybrid-retrieval) | 混合检索：稀疏 + 稠密 + RRF/线性融合重排 · Hybrid retrieval: sparse + dense + RRF/linear fusion |
 | [multi-agent-orchestration](https://github.com/jianwen049-hub/multi-agent-orchestration) | 多 Agent 编排：planner/worker/critic、总线、黑板、重试 · Multi-agent orchestration: roles, bus, blackboard, retry |
-| [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab) | Spring AI：Java 后端 ChatClient / Advisors / Tools / RAG / SSE · Spring AI for Java backends |
 | [mcp-lab](https://github.com/jianwen049-hub/mcp-lab) | MCP：Tools/Resources、传输、权限边界与失败演练 · Model Context Protocol lab |
 | [ai-stack-landscape](https://github.com/jianwen049-hub/ai-stack-landscape) | AI 技术栈全景对比：框架/Agent/检索/MCP/服务观测成本 · Stack landscape & trade-offs |
 
@@ -39,19 +39,19 @@ AI Agent 与 RAG 方向工程师，Java 后端出身（支付 / 风控 / 航天�
 
 ### Application Frameworks · 应用框架
 
-- **LangChain / LangGraph** — 搭 RAG + Agent 原型的默认起点，迭代最快；抽象层多、调试栈深，图状态机复杂到一定程度就该迁到 LangGraph → 深挖见 [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
-- **Spring AI** — 存量 Java 服务里嵌 ChatClient / Advisors / Tools 的最省事路径；Python 侧生态更厚，它适合"服务本来就在 Spring 里"，而不是"为 AI 另起新栈" → [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab)
+- **Spring AI** — 我改服务时走的路径。ChatClient、Advisor、Tool 都留在原来的 Spring 进程里，超时、幂等、审计不用另起一套运行时 → [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab)
+- **LangChain / LangGraph** — 文档和例子多，用来把同一个问题先跑通、看清工具调用长什么样。不把它嵌进 Java 服务 → [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
 - **Bare SDK** — demo 一过、框架抽象开始挡路，就退回裸调用：可控、可调试，代价是 retry、结构化输出这些都得自己造一遍 → 对照实现见 [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
 
 ### Retrieval · 检索
 
-- **RAG** — 私有知识问答的基本盘；难点从来不在"接上"，而在切块、元数据过滤和坏例挖掘 → [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
+- **RAG** — 制度问答接在现有查询旁边。难的是切块、过滤和没查到时不许编，不是把向量库依赖加进 pom → [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab) 的 `RagAdvisor`，切块和 Chroma 的对照在 [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
 - **Hybrid（sparse + dense + RRF）** — 术语/关键词靠 sparse、语义靠 dense，RRF 融合几乎白拿一段精度；代价是两路索引都要养 → [hybrid-retrieval](https://github.com/jianwen049-hub/hybrid-retrieval)
 - **Chroma / FAISS / pgvector** — 实验期 Chroma 起步最快，FAISS 顶得住规模但没有元数据过滤，pgvector 赢在"向量与业务数据同库"；没有万能选，看运维边界在哪 → [hybrid-retrieval](https://github.com/jianwen049-hub/hybrid-retrieval)
 
 ### Agents & Tools · 智能体与工具
 
-- **Tool-calling** — 让模型动手的最低成本路径；真正花时间的不是接通，是 schema 设计和失败重试策略 → [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
+- **Tool-calling** — 退款这种动作让模型选工具、Java 来执行。时间花在参数 schema 和失败重试，不花在把 HTTP 客户端换一种写法 → [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab)
 - **Multi-agent（planner / worker / critic）** — 单 Agent 提示词堆不动时才上多角色编排；收益是职责隔离，代价是延迟 ×N、调试面变宽 → [multi-agent-orchestration](https://github.com/jianwen049-hub/multi-agent-orchestration)
 - **MCP vs OpenAI tools** — 工具要跨模型、跨应用复用就选 MCP，锁单一供应商图省事就选 OpenAI tools；MCP 的传输、权限边界和失败模式值得单独演练一遍 → [mcp-lab](https://github.com/jianwen049-hub/mcp-lab)
 
@@ -68,12 +68,12 @@ AI Agent 与 RAG 方向工程师，Java 后端出身（支付 / 风控 / 航天�
 
 ### Languages / Runtime · 语言与运行时
 
-- **Python** — 实验与图编排的主场，AI 生态最新最全，代价是工程化纪律要自己补齐。
-- **Java / Spring Boot** — 生产服务的主场，稳、生态成熟、运维顺手，代价是 AI 侧生态总慢 Python 半拍。
+- **Java / Spring Boot** — 我每天写的。退款工具、幂等、SSE、空检索拒答都落在这里。
+- **Python** — 只用来对照。同一条拒答规则在 `grounding.py` 里能离线断言，方便和 Java 的 Advisor 对行为，不负责线上请求。
 
 完整的选型对比矩阵（框架 / Agent / 检索 / MCP / 观测成本）另开一仓慢慢养：**[ai-stack-landscape](https://github.com/jianwen049-hub/ai-stack-landscape)**。
 
-扫一眼就够的话：`LangChain` · `RAG` · `Hybrid Retrieval` · `Chroma` / `FAISS` · `Tool-calling` · `Agent Orchestration` · `Multi-agent` · `MCP` · `Evals` / `Golden Sets` · `Traces` / `Spans` · `Cost × Latency` · `Python` · `Java` / `Spring Boot` · `Spring AI`
+扫一眼就够的话：`Java` / `Spring Boot` · `Spring AI` · `RAG` · `Tool-calling` · `MCP` · `Evals` · `SSE` · `Chroma` / `pgvector` · `LangChain`（对照）
 
 ---
-Start here → **[rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)**，其余 labs 按上面表格从评测 → 可观测性 → 成本延迟 → 上下文工程 → 混合检索 → 多 Agent → Spring AI → MCP → 技术栈全景一路读下去。
+从这里看起 → **[spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab)**。Python 的 rag-agent-lab 只在要和 LangChain 的写法对照时再打开。
