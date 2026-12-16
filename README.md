@@ -6,6 +6,16 @@ AI Agent 与 RAG 方向工程师，Java 后端出身（支付 / 风控 / 航天�
 
 *AI/Agent engineer building runnable agent systems and sharing the whole process in the open — the problem, the design, the trade-offs, and the code.*
 
+## 最近在写 · 2026-12
+
+模型换得比排期快。Java 服务这边我现在只盯三件事，不追每一个新模型：
+
+1. **有副作用的工具留在原服务里。** 退款、记账继续走原来的幂等和审计。模型只决定调不调、参数是什么。
+2. **MCP 用来跨应用复用工具。** 只给一个 Spring 进程用的工具，不必先拆出去。协议解决不了重复退款。
+3. **改提示词之前先过一组固定问句。** 没有这组问句，分不清是模型变了、检索变了，还是提示词变了。
+
+这篇写在 [spring-ai-lab · 05](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/05-tool-boundary-and-eval-gate.md)。代码在 `eval/EvalGate.java`，和原来的 `IdempotentToolGuard` 放在同一次 smoke 里。
+
 ## Featured Labs
 
 | Repo | What |
