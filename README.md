@@ -8,15 +8,11 @@
 
 ## 最近在写 · 2026-12
 
-模型换得比排期快。Java 服务这边我现在只盯三件事，不追每一个新模型：
+退款还是在原来的 Java 服务里做。模型只能决定调不调 `refund_order`，真正扣款的代码没挪走。同一个订单号打两次，`IdempotentToolGuard` 会把第一次的结果再返回去，避免退两次。工具要是只给这一个 Spring 进程用，我就没再拆成 MCP。
 
-1. **有副作用的工具留在原服务里。** 退款、记账继续走原来的幂等和审计。模型只决定调不调、参数是什么。
-2. **MCP 用来跨应用复用工具。** 只给一个 Spring 进程用的工具，不必先拆出去。协议解决不了重复退款。
-3. **改提示词之前先过一组固定问句。** 没有这组问句，分不清是模型变了、检索变了，还是提示词变了。
+提示词一改，线上很难看出是模型、检索还是提示词的问题。我留了几句固定的问法，放在 `EvalGate` 里，改完先跑一遍。这件事写在 [spring-ai-lab 第 05 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/05-tool-boundary-and-eval-gate.md)，和幂等检查在同一次 smoke 里。
 
-这篇写在 [spring-ai-lab · 05](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/05-tool-boundary-and-eval-gate.md)。代码在 `eval/EvalGate.java`，和原来的 `IdempotentToolGuard` 放在同一次 smoke 里。
-
-空检索仍然作答的处理分了两侧：Python 侧在 [rag-agent-lab · 05](https://github.com/jianwen049-hub/rag-agent-lab/blob/main/docs/blog/05-hallucination-empty-retrieval.md) 把没引用的草稿丢掉；Java 侧在 [spring-ai-lab · 06](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/06-empty-retrieval-on-java-side.md) 让 `RagAdvisor` 在零命中时写入拒答说明。向量库选型和 LangChain 编排仍以 rag-agent-lab 的 03、04 为准。
+还有一种情况：知识库里根本没有这段，模型还是回答得像内部规定。Java 里我改了 `RagAdvisor`，没查到就明确告诉它别编，见 [spring-ai-lab 第 06 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/06-empty-retrieval-on-java-side.md)。Python 那边的 [rag-agent-lab 第 05 篇](https://github.com/jianwen049-hub/rag-agent-lab/blob/main/docs/blog/05-hallucination-empty-retrieval.md) 更严，回答没带来源就直接丢掉，那个是用来对照的。向量库怎么选、LangChain 怎么串，看 rag-agent-lab 的第 03、04 篇就行。
 
 ## Featured Labs
 
