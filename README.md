@@ -35,15 +35,16 @@
 
 ### Application Frameworks · 应用框架
 
-- **Spring AI** — 我改服务时走的路径。ChatClient、Advisor、Tool 都留在原来的 Spring 进程里，超时、幂等、审计不用另起一套运行时 → [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab)
-- **LangChain / LangGraph** — 文档和例子多，用来把同一个问题先跑通、看清工具调用长什么样。不把它嵌进 Java 服务 → [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
+- **Spring AI** — 我改服务时走的路径。Boot 3 配 1.1 这一支，Boot 4 才能上 2.x。ChatClient、Advisor、Tool 留在原来的进程里 → [spring-ai-lab 第 07 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/07-java-stack-choice.md)
+- **LangChain4j** — 另一个 Java 选择，不绑死 Spring。这套服务已经是 Boot，就没再引入它。
+- **LangChain / LangGraph** — Python 对照，看清工具调用长什么样。不嵌进 Java 服务 → [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
 - **Bare SDK** — demo 一过、框架抽象开始挡路，就退回裸调用：可控、可调试，代价是 retry、结构化输出这些都得自己造一遍 → 对照实现见 [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
 
 ### Retrieval · 检索
 
 - **RAG** — 制度问答接在现有查询旁边。难的是切块、过滤和没查到时不许编，不是把向量库依赖加进 pom → [spring-ai-lab](https://github.com/jianwen049-hub/spring-ai-lab) 的 `RagAdvisor`，切块和 Chroma 的对照在 [rag-agent-lab](https://github.com/jianwen049-hub/rag-agent-lab)
 - **Hybrid（sparse + dense + RRF）** — 术语/关键词靠 sparse、语义靠 dense，RRF 融合几乎白拿一段精度；代价是两路索引都要养 → [hybrid-retrieval](https://github.com/jianwen049-hub/hybrid-retrieval)
-- **Chroma / FAISS / pgvector** — 实验期 Chroma 起步最快，FAISS 顶得住规模但没有元数据过滤，pgvector 赢在"向量与业务数据同库"；没有万能选，看运维边界在哪 → [hybrid-retrieval](https://github.com/jianwen049-hub/hybrid-retrieval)
+- **Chroma / FAISS / pgvector** — 服务旁边已经有 PostgreSQL，退款说明这种文档量不大，就用 pgvector。Chroma 适合先试，FAISS 没有元数据过滤。本仓库的 Java lab 用的是内存打分，不是这三样里的任何一个 → [spring-ai-lab 第 07 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/07-java-stack-choice.md)
 
 ### Agents & Tools · 智能体与工具
 
