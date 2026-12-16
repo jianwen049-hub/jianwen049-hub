@@ -8,6 +8,8 @@
 
 ## 最近在写 · 2026-12
 
+想从头看我怎么接到退款接口上的，看 [第 08 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/08-how-i-wired-the-refund-assistant.md)。里面从一次普通调用讲到检索、退款工具和那几句固定问法。
+
 退款还是在原来的 Java 服务里做。模型只能决定调不调 `refund_order`，真正扣款的代码没挪走。同一个订单号打两次，`IdempotentToolGuard` 会把第一次的结果再返回去，避免退两次。工具要是只给这一个 Spring 进程用，我就没再拆成 MCP。
 
 提示词一改，线上很难看出是模型、检索还是提示词的问题。我留了几句固定的问法，放在 `EvalGate` 里，改完先跑一遍。这件事写在 [spring-ai-lab 第 05 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/05-tool-boundary-and-eval-gate.md)，和幂等检查在同一次 smoke 里。
