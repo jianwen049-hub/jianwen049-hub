@@ -8,6 +8,8 @@
 
 ## 最近在写 · 2026-12
 
+客服说答得不对，或者第二句就不记得订单号，我写在 [第 09 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/09-bad-answers-and-memory.md)。先看这次请求里有没有检索结果、历史消息还在不在，最后才换模型。
+
 想从头看我怎么接到退款接口上的，看 [第 08 篇](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/08-how-i-wired-the-refund-assistant.md)。里面从一次普通调用讲到检索、退款工具和那几句固定问法。
 
 退款还是在原来的 Java 服务里做。模型只能决定调不调 `refund_order`，真正扣款的代码没挪走。同一个订单号打两次，`IdempotentToolGuard` 会把第一次的结果再返回去，避免退两次。工具要是只给这一个 Spring 进程用，我就没再拆成 MCP。
