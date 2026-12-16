@@ -16,6 +16,8 @@ AI Agent 与 RAG 方向工程师，Java 后端出身（支付 / 风控 / 航天�
 
 这篇写在 [spring-ai-lab · 05](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/05-tool-boundary-and-eval-gate.md)。代码在 `eval/EvalGate.java`，和原来的 `IdempotentToolGuard` 放在同一次 smoke 里。
 
+空检索仍然作答的处理分了两侧：Python 侧在 [rag-agent-lab · 05](https://github.com/jianwen049-hub/rag-agent-lab/blob/main/docs/blog/05-hallucination-empty-retrieval.md) 把没引用的草稿丢掉；Java 侧在 [spring-ai-lab · 06](https://github.com/jianwen049-hub/spring-ai-lab/blob/main/docs/blog/06-empty-retrieval-on-java-side.md) 让 `RagAdvisor` 在零命中时写入拒答说明。向量库选型和 LangChain 编排仍以 rag-agent-lab 的 03、04 为准。
+
 ## Featured Labs
 
 | Repo | What |
